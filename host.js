@@ -1,10 +1,10 @@
-import { $, $$, esc, reduced, store } from './common.js?v=3047c11f32';
-import { hostLink } from './netz.js?v=3047c11f32';
-import { sticker, portrait, KAREN, DETEKTIV, lookOf, lookId, OPTIONS, randomAvatar } from './figuren.js?v=3047c11f32';
-import { qrSvg } from './vendor.js?v=3047c11f32';
-import { sound } from './sound.js?v=3047c11f32';
-import * as G from './engine.js?v=3047c11f32';
-import { createStage, wx, wz, FRONT } from './laden3d.js?v=3047c11f32';
+import { $, $$, esc, reduced, store } from './common.js?v=93335410e4';
+import { hostLink } from './netz.js?v=93335410e4';
+import { sticker, portrait, KAREN, DETEKTIV, lookOf, lookId, OPTIONS, randomAvatar } from './figuren.js?v=93335410e4';
+import { qrSvg } from './vendor.js?v=93335410e4';
+import { sound } from './sound.js?v=93335410e4';
+import * as G from './engine.js?v=93335410e4';
+import { createStage, wx, wz, FRONT } from './laden3d.js?v=93335410e4';
 const scene = $('#scene'), MAX = 16, INTRO = 7000, title = t => `<span class="t3">${esc(t)}</span>`;
 let room = null, stopListen = null, S = null, w = null, timers = [];
 const later = (f, ms) => { timers.push(setTimeout(f, ms)); };
@@ -92,7 +92,8 @@ const screens = {
     sound.music('lobby'); stage?.view('lobby'); idle ??= quiet();
     scene.innerHTML = `<div class="lobby"><h1>${title('Benimm dich wie ein NPC')}</h1><section class="join"><p>Scannen und mitspielen</p><div class="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><p class="url">${esc(room.base.replace(/^https?:\/\/|\/$/g, ''))}</p><p class="pin num">${room.pin}</p></section><p class="count" role="status"></p>
       <section class="setup"><ol><li><b>Untertauchen:</b> Benimm dich wie ein normaler Kunde.</li><li><b>Unsinn machen:</b> Erledige heimlich drei peinliche Aufträge.</li><li><b>Nicht auffliegen:</b> Der Ladendetektiv darf dreimal jemanden rauswerfen.</li></ol><div><span class="bots"><button class="plain" id="bot">Computer-Mitspieler dazu</button><button class="plain" id="less" aria-label="Computer-Mitspieler entfernen" hidden>−</button></span><button class="go" id="start" data-main></button></div></section></div>`;
-    qrSvg(room.base + '?pin=' + room.pin, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(s => { const q = $('.qr'); if (q) q.innerHTML = s; });
+    const v = new URL(import.meta.url).searchParams.get('v'); // so lädt jedes Handy dieselbe Fassung wie der große Bildschirm
+    qrSvg(room.base + '?pin=' + room.pin + (v ? '&v=' + v : ''), { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(s => { const q = $('.qr'); if (q) q.innerHTML = s; });
     $('#start').onclick = next; $('#bot').onclick = () => { if (S.players.size >= MAX) return; const n = NAMES.find(n => !people().some(p => p.name === n)) ?? 'Gast ' + S.players.size, id = 'bot' + Math.random().toString(36).slice(2, 8); S.players.set(id, { id, name: n, av: randomAvatar(), bot: true, on: true, score: 0 }); save(); wall(); sound.join(); };
     $('#less').onclick = () => { const b = people().filter(p => p.bot).pop(); if (b) { S.players.delete(b.id); save(); wall(); } };
     lineup([{ look: DETEKTIV, x: 1.35, z: FRONT + 8.9, tagY: -9, html: '' }]); wall();

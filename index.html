@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#c4161c">
 <title>Benimm dich wie ein NPC</title>
-<script>fetch('./version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(n => { n = n.trim(); const u = new URL(location.href); if (/^[a-f0-9]{10}$/.test(n) && n !== '3047c11f32' && u.searchParams.get('v') !== n) { u.searchParams.set('v', n); location.replace(u); } }).catch(() => {});</script>
+<script>fetch('./version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(n => { n = n.trim(); const u = new URL(location.href); if (/^[a-f0-9]{10}$/.test(n) && n !== '93335410e4' && u.searchParams.get('v') !== n) { u.searchParams.set('v', n); location.replace(u); } }).catch(() => {});</script>
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./base.css?v=3047c11f32">
-<link rel="stylesheet" href="./play.css?v=3047c11f32">
+<link rel="stylesheet" href="./base.css?v=93335410e4">
+<link rel="stylesheet" href="./play.css?v=93335410e4">
 </head>
 <body>
 <canvas id="stage"></canvas>
 <p id="net" role="status" hidden>Verbindung weg. Ich versuche es weiter.</p>
 <main id="app"></main>
-<script type="module" src="./play.js?v=3047c11f32"></script>
+<script type="module" src="./play.js?v=93335410e4"></script>
 </body>
 </html>

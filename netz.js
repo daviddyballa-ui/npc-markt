@@ -1,9 +1,9 @@
 // Leitung zwischen großem Bildschirm und Handys.
 // Lokal reicht dev.js die Nachrichten weiter. Im Netz finden sich die Geräte über Supabase Realtime und reden danach
 // direkt miteinander (WebRTC). Klappt der direkte Weg nicht, läuft alles gedrosselt über Realtime weiter.
-import { URL_DB, KEY } from './config.js?v=3047c11f32';
-import { RealtimeClient } from './vendor.js?v=3047c11f32';
-import { post, listen, uuid } from './common.js?v=3047c11f32';
+import { URL_DB, KEY } from './config.js?v=93335410e4';
+import { RealtimeClient } from './vendor.js?v=93335410e4';
+import { post, listen, uuid } from './common.js?v=93335410e4';
 const ICE = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] }, MAX = 24;
 let client; const rt = () => client ??= new RealtimeClient(URL_DB.replace(/^http/, 'ws') + '/realtime/v1', { params: { apikey: KEY } });
 const wait = ms => new Promise(r => setTimeout(r, ms)), idOf = key => key.replace(/-/g, '').slice(0, 20);

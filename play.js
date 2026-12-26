@@ -1,8 +1,8 @@
-import { $, $$, esc, store, uuid } from './common.js?v=3047c11f32';
-import { phoneLink } from './netz.js?v=3047c11f32';
-import { sticker, lookOf } from './figuren.js?v=3047c11f32';
-import { createStage } from './laden3d.js?v=3047c11f32';
-import { PLACES } from './engine.js?v=3047c11f32';
+import { $, $$, esc, store, uuid } from './common.js?v=93335410e4';
+import { phoneLink } from './netz.js?v=93335410e4';
+import { sticker, lookOf } from './figuren.js?v=93335410e4';
+import { createStage } from './laden3d.js?v=93335410e4';
+import { PLACES } from './engine.js?v=93335410e4';
 const ransom = t => `<span class="t3">${esc(t)}</span>`;
 const app = $('#app'), digits = s => String(s ?? '').replace(/\D/g, '').slice(0, 4), TITLE = 'Benimm dich wie ein NPC';
 let key = sessionStorage.getItem('npc.key') || store.get('key'); if (!key || new URLSearchParams(location.search).has('neu')) key = uuid();

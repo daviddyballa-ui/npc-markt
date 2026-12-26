@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benimm dich wie ein NPC: großer Bildschirm</title>
-<script>fetch('./version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(n => { n = n.trim(); const u = new URL(location.href); if (/^[a-f0-9]{10}$/.test(n) && n !== '3047c11f32' && u.searchParams.get('v') !== n) { u.searchParams.set('v', n); location.replace(u); } }).catch(() => {});</script>
+<script>fetch('./version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(n => { n = n.trim(); const u = new URL(location.href); if (/^[a-f0-9]{10}$/.test(n) && n !== '93335410e4' && u.searchParams.get('v') !== n) { u.searchParams.set('v', n); location.replace(u); } }).catch(() => {});</script>
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./base.css?v=3047c11f32">
-<link rel="stylesheet" href="./host.css?v=3047c11f32">
+<link rel="stylesheet" href="./base.css?v=93335410e4">
+<link rel="stylesheet" href="./host.css?v=93335410e4">
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -18,6 +18,6 @@
 <div id="over"></div>
 <p id="net" role="status" hidden>Verbindung weg. Ich versuche es weiter.</p>
 <dialog id="ask" aria-labelledby="askText"><form method="dialog"><h2 id="askText">Das jetzige Spiel endet hier. Danach scannen alle den neuen QR-Code.</h2><div class="row"><button class="go" value="ja">Neues Spiel öffnen</button><button class="plain" value="">Abbrechen</button></div></form></dialog>
-<script type="module" src="./host.js?v=3047c11f32"></script>
+<script type="module" src="./host.js?v=93335410e4"></script>
 </body>
 </html>

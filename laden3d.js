@@ -1,7 +1,7 @@
 // Der Supermarkt in 3D. Dieselbe Bühne läuft auf dem großen Bildschirm (Blick auf den ganzen Markt) und auf den Handys (Kamera hinter der Figur).
-import * as T from './three3d.js?v=3047c11f32';
-import { PLACES, W as MW, H as MH, SHELVES, TILLS, DRINKS, PROMO, STANDS, cartAngle } from './engine.js?v=3047c11f32';
-import { Parts, clay, person, pose, light, KAREN, DETEKTIV } from './figuren.js?v=3047c11f32';
+import * as T from './three3d.js?v=93335410e4';
+import { PLACES, W as MW, H as MH, SHELVES, TILLS, DRINKS, PROMO, STANDS, cartAngle } from './engine.js?v=93335410e4';
+import { Parts, clay, person, pose, light, KAREN, DETEKTIV } from './figuren.js?v=93335410e4';
 export const wx = x => (x - MW / 2) / 50, wz = y => (y - MH / 2) / 50, FRONT = MH / 100 - 9;
 const B = -MH / 100, X0 = MW / 100;
 const ISLES = [...['obst', 'truhe', 'papier'].map(k => PLACES[k].r), ...TILLS, ...SHELVES, ...STANDS, PROMO].map(([x, y, w]) => [wx(x), wz(y), w / 50]);
