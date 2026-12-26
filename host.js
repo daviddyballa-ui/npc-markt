@@ -22,14 +22,14 @@ async function open(neu) {
   show();
 }
 const tell = (id, m) => room.send(id, m);
-const save = () => store.set('saved', people().map(({ id, name, av, score, turns, bot }) => ({ id, name, av, score, turns, bot })));
+const save = () => store.set('saved', people().map(({ id, name, av, score, bot }) => ({ id, name, av, score, bot })));
 function take(id, m) {
   const p = by(id);
   if (m.t === 'hi') {
     const av = by(id)?.av ?? randomAvatar();
     let name = String(m.name ?? '').replace(/[\p{C}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Gast';
     for (let n = 2; people().some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase()); n++) name = name.replace(/ \d+$/, '').slice(0, 11) + ' ' + n;
-    if (p) Object.assign(p, { name, av, on: true, sent: '' }); else { if (S.players.size >= MAX) return tell(id, { t: 'voll' }); S.players.set(id, { id, name, av, on: true, score: 0, turns: 0, sent: '' }); sound.join(); }
+    if (p) Object.assign(p, { name, av, on: true, sent: '' }); else { if (S.players.size >= MAX) return tell(id, { t: 'voll' }); S.players.set(id, { id, name, av, on: true, score: 0, sent: '' }); sound.join(); }
     save(); if (S.phase === 'lobby') wall(); return views();
   }
   if (!p) return m.t === 'on' ? 0 : tell(id, { t: 'weg' });
@@ -61,14 +61,15 @@ function views() {
 
 // ---------- Ablauf ----------
 const active = () => people().filter(p => p.on || p.bot);
-const nextGuard = () => active().sort((a, b) => a.turns - b.turns || !!a.bot - !!b.bot)[0];
+/** Jede Runde rein zufällig, auch zweimal hintereinander. Das Los bleibt bis zur nächsten Runde gleich, damit die Ansage stimmt. */
+const nextGuard = () => { const l = active(); l.forEach(p => { p.lot ??= Math.random(); }); return l.sort((a, b) => a.lot - b.lot)[0]; };
 function next() {
   sound.unlock();
-  if (S.phase === 'lobby') { if (active().length < 2) return; for (const p of people()) p.score = p.turns = 0; S.round = 0; S.rounds = Math.min(6, active().length); return round(); }
+  if (S.phase === 'lobby') { if (active().length < 2) return; for (const p of people()) p.score = 0; S.round = 0; S.rounds = Math.min(6, active().length); return round(); }
   if (S.phase === 'result') return S.round < S.rounds && active().length > 1 ? round() : phase('final');
-  if (S.phase === 'final') { S.round = 0; for (const p of people()) { p.score = p.turns = 0; if (!p.on && !p.bot) S.players.delete(p.id); } save(); return phase('lobby'); }
+  if (S.phase === 'final') { S.round = 0; for (const p of people()) { p.score = 0; if (!p.on && !p.bot) S.players.delete(p.id); } save(); return phase('lobby'); }
 }
-function round() { const g = nextGuard(); g.turns++; S.round++; w = G.createRound({ players: active().map(p => p.id), guard: g.id, looks: OPTIONS.o * OPTIONS.f }); S.wid = Math.random().toString(36).slice(2, 8); save(); phase('intro'); later(() => phase('play'), INTRO); }
+function round() { const g = nextGuard(); people().forEach(p => { p.lot = Math.random(); }); S.round++; w = G.createRound({ players: active().map(p => p.id), guard: g.id, looks: OPTIONS.o * OPTIONS.f }); S.wid = Math.random().toString(36).slice(2, 8); save(); phase('intro'); later(() => phase('play'), INTRO); }
 function phase(p) {
   timers.forEach(clearTimeout); timers = []; S.phase = p; $('#over').innerHTML = '';
   if (p === 'result') { S.gain = G.points(w); for (const id in S.gain) if (by(id)) by(id).score += S.gain[id]; for (const id in w.people) if (by(id)) by(id).av = lookOf(w.chars[w.people[id].char].look); by(w.guard).av = lookOf(DETEKTIV); save(); } // erst jetzt darf man sehen, wer welche Figur war
@@ -92,7 +93,7 @@ const screens = {
     scene.innerHTML = `<div class="lobby"><h1>${title('Benimm dich wie ein NPC')}</h1><section class="join"><p>Scannen und mitspielen</p><div class="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><p class="url">${esc(room.base.replace(/^https?:\/\/|\/$/g, ''))}</p><p class="pin num">${room.pin}</p></section><p class="count" role="status"></p>
       <section class="setup"><ol><li><b>Untertauchen:</b> Benimm dich wie ein normaler Kunde.</li><li><b>Unsinn machen:</b> Erledige heimlich drei peinliche Aufträge.</li><li><b>Nicht auffliegen:</b> Der Ladendetektiv darf dreimal jemanden rauswerfen.</li></ol><div><span class="bots"><button class="plain" id="bot">Computer-Mitspieler dazu</button><button class="plain" id="less" aria-label="Computer-Mitspieler entfernen" hidden>−</button></span><button class="go" id="start" data-main></button></div></section></div>`;
     qrSvg(room.base + '?pin=' + room.pin, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(s => { const q = $('.qr'); if (q) q.innerHTML = s; });
-    $('#start').onclick = next; $('#bot').onclick = () => { if (S.players.size >= MAX) return; const n = NAMES.find(n => !people().some(p => p.name === n)) ?? 'Gast ' + S.players.size, id = 'bot' + Math.random().toString(36).slice(2, 8); S.players.set(id, { id, name: n, av: randomAvatar(), bot: true, on: true, score: 0, turns: 0 }); save(); wall(); sound.join(); };
+    $('#start').onclick = next; $('#bot').onclick = () => { if (S.players.size >= MAX) return; const n = NAMES.find(n => !people().some(p => p.name === n)) ?? 'Gast ' + S.players.size, id = 'bot' + Math.random().toString(36).slice(2, 8); S.players.set(id, { id, name: n, av: randomAvatar(), bot: true, on: true, score: 0 }); save(); wall(); sound.join(); };
     $('#less').onclick = () => { const b = people().filter(p => p.bot).pop(); if (b) { S.players.delete(b.id); save(); wall(); } };
     lineup([{ look: DETEKTIV, x: 1.35, z: FRONT + 8.9, tagY: -9, html: '' }]); wall();
   },
