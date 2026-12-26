@@ -1,11 +1,10 @@
 import { $, $$, esc, store, uuid } from './common.js';
 import { phoneLink } from './netz.js';
-import { sticker, lookOf, OPTIONS, randomAvatar } from './figuren.js';
+import { sticker, lookOf } from './figuren.js';
 import { createStage } from './laden3d.js';
 import { PLACES } from './engine.js';
 const ransom = t => `<span class="t3">${esc(t)}</span>`;
 const app = $('#app'), digits = s => String(s ?? '').replace(/\D/g, '').slice(0, 4), TITLE = 'Benimm dich wie ein NPC';
-let av = store.get('avatar'); if (!av || !(av.o >= 0 && av.o < OPTIONS.o && av.f >= 0 && av.f < OPTIONS.f)) av = randomAvatar();
 let key = sessionStorage.getItem('npc.key') || store.get('key'); if (!key || new URLSearchParams(location.search).has('neu')) key = uuid();
 store.set('key', key); sessionStorage.setItem('npc.key', key); // zweiter Tab auf demselben Gerät mit ?neu ist eine zweite Person
 let pin = digits(new URLSearchParams(location.search).get('pin')), name = store.get('name', ''), joined = store.get('room') === pin && !!name && !!pin, note = '', close = null, V = null, screen = '';
@@ -17,7 +16,7 @@ function connect() {
   close?.(); link = phoneLink(pin, key, {
     onStatus(ok) { $('#net').hidden = ok; },
     onMessage(m) {
-      if (m.t === 'hallo') send({ t: 'hi', name, av });
+      if (m.t === 'hallo') send({ t: 'hi', name });
       if (m.t === 'gone') quit('Dieses Spiel gibt es nicht. Schau noch mal auf die PIN.');
       if (m.t === 'voll') quit('Der Laden ist voll. Mehr Leute passen nicht rein.');
       if (m.t === 'weg') quit('Du bist nicht mehr dabei. Du kannst wieder einsteigen.');
@@ -34,10 +33,10 @@ function buzz(a, b) { const v = p => navigator.vibrate?.(p); if (!a) return; if 
 const mid = html => `<div class="mid">${html}</div>`, look = lookOf;
 const views = {
   home: () => mid(`<h1 class="title">${ransom(TITLE, 'npc3')}</h1>${note ? `<p class="note">${esc(note)}</p>` : ''}<form class="card" id="f" novalidate><label for="pin">PIN vom großen Bildschirm</label><input id="pin" inputmode="numeric" autocomplete="off" maxlength="4" value="${pin}"><p class="problem" id="p" role="alert"></p><button class="go wide">Rein in den Laden</button></form>`),
-  join: () => mid(`<h1 class="title small">${ransom(TITLE, 'npc3')}</h1>${note ? `<p class="note">${esc(note)}</p>` : ''}<form class="card" id="f" novalidate><div class="maker">${sticker(av)}<button type="button" data-a="o" aria-label="Andere Figur">Figur</button><button type="button" data-a="f" aria-label="Anderes Outfit">Outfit</button></div><label for="name">Dein Name</label><input id="name" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" value="${esc(name)}"><p class="problem" id="p" role="alert"></p><button class="go wide">Mitspielen</button></form>`),
+  join: () => mid(`<h1 class="title small">${ransom(TITLE, 'npc3')}</h1>${note ? `<p class="note">${esc(note)}</p>` : ''}<form class="card" id="f" novalidate><label for="name">Dein Name</label><input id="name" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" value="${esc(name)}"><p class="problem" id="p" role="alert"></p><button class="go wide">Mitspielen</button></form>`),
   load: () => mid('<p class="note">Verbinde…</p>'),
-  lobby: () => mid(`${sticker(V.av, 'boil')}<h1 class="title" style="font-size:${Math.min(3.2, 21 / V.name.length)}rem">${ransom(V.name)}</h1><p class="note">Du bist dabei. Gleich geht es los, schau auf den großen Bildschirm.</p><button class="link" id="bye">Runde verlassen</button>`),
-  wait: () => mid(`${sticker(V.av, 'boil')}<p class="note">Die Runde läuft schon. In der nächsten bist du dabei.</p>`),
+  lobby: () => mid(`<h1 class="title" style="font-size:${Math.min(3.2, 21 / V.name.length)}rem">${ransom(V.name)}</h1><p class="note">Du bist dabei. Deine geheime Figur bekommst du, sobald der Laden öffnet.</p><button class="link" id="bye">Runde verlassen</button>`),
+  wait: () => mid(`<p class="note">Die Runde läuft schon. In der nächsten bist du dabei.</p>`),
   intro: () => mid(V.role === 'guard'
     ? `<h1 class="title">${ransom('Du bist der Ladendetektiv', 'det')}</h1><p class="note">Finde die echten Menschen und wirf sie raus. Du hast nur 3 Rauswürfe.</p>`
     : `<p class="note">Das bist du im Laden. Verrat es niemandem!</p>${sticker(look(V.look), 'boil')}<p class="note">Finde deine Figur auf dem großen Bildschirm und benimm dich wie ein NPC.</p>`),
@@ -51,8 +50,7 @@ const views = {
 const wire = {
   home() { $('#f').onsubmit = e => { e.preventDefault(); pin = digits($('#pin').value); if (pin.length < 4) { $('#p').textContent = 'Die PIN hat vier Ziffern.'; return; } note = ''; render(); }; },
   join() {
-    $$('[data-a]').forEach(b => { b.onclick = () => { const k = b.dataset.a; av = { ...av, [k]: (av[k] + 1) % OPTIONS[k] }; store.set('avatar', av); $('.maker .sticker').outerHTML = sticker(av); }; });
-    $('#f').onsubmit = e => { e.preventDefault(); name = $('#name').value.trim(); if (!name) { $('#p').textContent = 'Gib noch deinen Namen ein.'; return $('#name').focus(); } store.set('name', name); store.set('avatar', av); note = ''; joined = true; connect(); render(); };
+    $('#f').onsubmit = e => { e.preventDefault(); name = $('#name').value.trim(); if (!name) { $('#p').textContent = 'Gib noch deinen Namen ein.'; return $('#name').focus(); } store.set('name', name); note = ''; joined = true; connect(); render(); };
   },
   lobby() { $('#bye').onclick = () => { send({ t: 'bye' }); quit(); }; },
   play() {

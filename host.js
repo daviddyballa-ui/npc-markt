@@ -26,7 +26,7 @@ const save = () => store.set('saved', people().map(({ id, name, av, score, turns
 function take(id, m) {
   const p = by(id);
   if (m.t === 'hi') {
-    const o = Math.floor(+m.av?.o), f = Math.floor(+m.av?.f), av = o >= 0 && o < OPTIONS.o && f >= 0 && f < OPTIONS.f ? { o, f } : randomAvatar();
+    const av = by(id)?.av ?? randomAvatar();
     let name = String(m.name ?? '').replace(/[\p{C}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Gast';
     for (let n = 2; people().some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase()); n++) name = name.replace(/ \d+$/, '').slice(0, 11) + ' ' + n;
     if (p) Object.assign(p, { name, av, on: true, sent: '' }); else { if (S.players.size >= MAX) return tell(id, { t: 'voll' }); S.players.set(id, { id, name, av, on: true, score: 0, turns: 0, sent: '' }); sound.join(); }
@@ -71,30 +71,30 @@ function next() {
 function round() { const g = nextGuard(); g.turns++; S.round++; w = G.createRound({ players: active().map(p => p.id), guard: g.id, looks: OPTIONS.o * OPTIONS.f }); S.wid = Math.random().toString(36).slice(2, 8); save(); phase('intro'); later(() => phase('play'), INTRO); }
 function phase(p) {
   timers.forEach(clearTimeout); timers = []; S.phase = p; $('#over').innerHTML = '';
-  if (p === 'result') { S.gain = G.points(w); for (const id in S.gain) if (by(id)) by(id).score += S.gain[id]; save(); }
+  if (p === 'result') { S.gain = G.points(w); for (const id in S.gain) if (by(id)) by(id).score += S.gain[id]; for (const id in w.people) if (by(id)) by(id).av = lookOf(w.chars[w.people[id].char].look); by(w.guard).av = lookOf(DETEKTIV); save(); } // erst jetzt darf man sehen, wer welche Figur war
   show(); views();
 }
 
 // ---------- Bildschirme ----------
 function show() { document.body.dataset.phase = S.phase; $('#where').textContent = S.phase === 'lobby' ? '' : `Runde ${S.round} von ${S.rounds}   PIN ${room.pin}`; screens[S.phase](); }
-/** Wer mitspielt, steht als 3D-Figur vorne im Laden. Namensschilder hängen darüber. */
+/** 3D-Figuren vorne im Laden, bei der Siegerehrung mit Namensschild. In der Lobby bleibt geheim, wer mitspielt. */
 let tags = [];
 function lineup(list) { stage?.show(list); tags = list; $('#tags').innerHTML = list.map(e => `<div class="tag3 ${e.off ? 'off' : ''}">${e.html}</div>`).join(''); }
 function wall() {
-  if (S.phase !== 'lobby' || !$('#start')) return; const ps = people(), n = active().length, two = ps.length > 6, per = two ? Math.ceil(ps.length / 2) : ps.length, gap = two ? Math.min(.82, 5.6 / per) : .98;
-  lineup(ps.map((p, i) => { const r = two && i >= per ? 1 : 0, k = r ? i - per : i, c = r ? ps.length - per : per; return { look: lookId(p.av), x: 1.35 + (k - (c - 1) / 2) * gap * (r ? .92 : 1) + (r ? .02 : 0), z: FRONT + (r ? 9.9 : 8.8), tagY: r ? .95 : 2.75, off: !p.on && !p.bot, html: `<b>${esc(p.name)}</b><button data-id="${p.id}" aria-label="${esc(p.name)} entfernen">×</button>` }; }));
-  $$('[data-id]', $('#tags')).forEach(b => { b.onclick = () => { tell(b.dataset.id, { t: 'weg' }); S.players.delete(b.dataset.id); save(); wall(); }; });
-  $('.empty').hidden = !!ps.length; const s = $('#start'); s.disabled = n < 2; s.textContent = n < 2 ? (n ? 'Noch eine Person' : 'Ab 2 Leuten') : 'Laden öffnen';
+  if (S.phase !== 'lobby' || !$('#start')) return; const n = active().length, bots = people().filter(p => p.bot).length;
+  const c = $('.count'), t = n ? `<b class="num">${n}</b> ${n === 1 ? 'Person ist' : 'Leute sind'} dabei${bots ? `<small>davon ${bots} vom Computer</small>` : ''}` : 'Handy raus und Code scannen!'; if (c.dataset.t !== t) { c.dataset.t = t; c.innerHTML = t; }
+  $('#less').hidden = !bots; $('#bot').disabled = S.players.size >= MAX; const s = $('#start'); s.disabled = n < 2; s.textContent = n < 2 ? (n ? 'Noch eine Person' : 'Ab 2 Leuten') : 'Laden öffnen';
 }
 const NAMES = ['Oma', 'Ben', 'Tante Ute', 'Mia', 'Opa Heinz', 'Kyla', 'Emre', 'Lena'];
 const screens = {
   lobby() {
     sound.music('lobby'); stage?.view('lobby'); idle ??= quiet();
-    scene.innerHTML = `<div class="lobby"><h1>${title('Benimm dich wie ein NPC')}</h1><section class="join"><p>Scannen und mitspielen</p><div class="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><p class="url">${esc(room.base.replace(/^https?:\/\/|\/$/g, ''))}</p><p class="pin num">${room.pin}</p></section><p class="empty">Handy raus und Code scannen!</p>
-      <section class="setup"><ol><li><b>Untertauchen:</b> Benimm dich wie ein normaler Kunde.</li><li><b>Unsinn machen:</b> Erledige heimlich drei peinliche Aufträge.</li><li><b>Nicht auffliegen:</b> Der Ladendetektiv darf dreimal jemanden rauswerfen.</li></ol><div><button class="plain" id="bot">Computer-Mitspieler dazu</button><button class="go" id="start" data-main></button></div></section></div>`;
+    scene.innerHTML = `<div class="lobby"><h1>${title('Benimm dich wie ein NPC')}</h1><section class="join"><p>Scannen und mitspielen</p><div class="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><p class="url">${esc(room.base.replace(/^https?:\/\/|\/$/g, ''))}</p><p class="pin num">${room.pin}</p></section><p class="count" role="status"></p>
+      <section class="setup"><ol><li><b>Untertauchen:</b> Benimm dich wie ein normaler Kunde.</li><li><b>Unsinn machen:</b> Erledige heimlich drei peinliche Aufträge.</li><li><b>Nicht auffliegen:</b> Der Ladendetektiv darf dreimal jemanden rauswerfen.</li></ol><div><span class="bots"><button class="plain" id="bot">Computer-Mitspieler dazu</button><button class="plain" id="less" aria-label="Computer-Mitspieler entfernen" hidden>−</button></span><button class="go" id="start" data-main></button></div></section></div>`;
     qrSvg(room.base + '?pin=' + room.pin, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }).then(s => { const q = $('.qr'); if (q) q.innerHTML = s; });
     $('#start').onclick = next; $('#bot').onclick = () => { if (S.players.size >= MAX) return; const n = NAMES.find(n => !people().some(p => p.name === n)) ?? 'Gast ' + S.players.size, id = 'bot' + Math.random().toString(36).slice(2, 8); S.players.set(id, { id, name: n, av: randomAvatar(), bot: true, on: true, score: 0, turns: 0 }); save(); wall(); sound.join(); };
-    wall();
+    $('#less').onclick = () => { const b = people().filter(p => p.bot).pop(); if (b) { S.players.delete(b.id); save(); wall(); } };
+    lineup([{ look: DETEKTIV, x: 1.35, z: FRONT + 8.9, tagY: -9, html: '' }]); wall();
   },
   intro() {
     sound.music(null); sound.drumroll(INTRO - 1200); const g = by(w.guard); lineup([{ look: DETEKTIV, x: 0, z: FRONT + 8.9, tagY: -9, html: '' }]); stage?.view('hero');
@@ -102,13 +102,13 @@ const screens = {
   },
   play() {
     sound.music('question'); sound.reveal(); lineup([]); stage?.view('big');
-    scene.innerHTML = `<div class="play"><div class="bar"><span class="det">${sticker(by(w.guard).av)}<span><small>Ladendetektiv</small><b>${esc(by(w.guard).name)}</b></span></span><b class="num" id="sec"></b><span id="throws" role="img"></span><span id="rest"></span></div></div>`; bar();
+    scene.innerHTML = `<div class="play"><div class="bar"><span class="det">${sticker(lookOf(DETEKTIV))}<span><small>Ladendetektiv</small><b>${esc(by(w.guard).name)}</b></span></span><b class="num" id="sec"></b><span id="throws" role="img"></span><span id="rest"></span></div></div>`; bar();
   },
   result() {
     sound.music('board'); sound.fanfare(false); lineup([]);
     const g = by(w.guard), hits = Object.values(w.people).filter(p => p.caught).length, ps = Object.keys(w.people).filter(by).sort((a, b) => S.gain[b] - S.gain[a]), end = S.round >= S.rounds || active().length < 2;
     scene.innerHTML = `<div class="result"><h2>${title('Wer war wer?')}</h2><ul class="${ps.length > 8 ? 'many' : ''}">${ps.map((id, i) => { const p = by(id), me = w.people[id]; return `<li style="--i:${i}"><span class="was">${sticker(lookOf(w.chars[me.char].look))}</span><span><b>${esc(p.name)}</b><small>${me.caught ? 'Erwischt' : 'Nicht erwischt'}</small></span><span class="ticks" aria-label="${me.todo.filter(t => t.done).length} von 3 Aufträgen">${me.todo.map(t => `<i class="${t.done ? 'on' : ''}">${t.done ? '✓' : ''}</i>`).join('')}</span><strong>+${S.gain[id]}</strong></li>`; }).join('')}
-      <li class="g" style="--i:${ps.length}"><span class="was">${g ? sticker(g.av) : ''}</span><span><b>${esc(g?.name)}</b><small>Ladendetektiv, ${hits} erwischt</small></span><span></span><strong>+${S.gain[w.guard]}</strong></li></ul>
+      <li class="g" style="--i:${ps.length}"><span class="was">${sticker(lookOf(DETEKTIV))}</span><span><b>${esc(g?.name)}</b><small>Ladendetektiv, ${hits} erwischt</small></span><span></span><strong>+${S.gain[w.guard]}</strong></li></ul>
       <div class="foot"><p>Je Auftrag 10, alle drei +10, nicht erwischt +10. Detektiv: 20 je Treffer.</p><button class="go" data-main>${end ? 'Zur Siegerehrung' : `Weiter mit ${esc(nextGuard()?.name)} als Detektiv`}</button></div></div>`;
     $('[data-main]').onclick = next;
   },
@@ -138,7 +138,7 @@ function events() {
     if (e.e === 'order') { const o = G.ORDERS[e.k], el = document.createElement('div'); $('.order')?.remove(); el.className = 'order'; el.innerHTML = `<img src="${portrait(KAREN)}" alt=""><div>${title(o.text)}<p>${o.hint}</p></div>`; $('#over').append(el); setTimeout(() => el.remove(), o.ms * 1000); sound.ding(1); setTimeout(() => sound.ding(0), 260); setTimeout(() => speak(o.text), 700); }
     if (e.e === 'out') {
       const c = w.chars[e.char], p = by(e.id); $('.fx.big')?.remove(); stage?.boom(p ? .5 : 1);
-      if (p) { sound.fanfare(false); pop(`${sticker(p.av)}<div>${title('Erwischt!')}<p>Das war ${esc(p.name)}.</p></div>`, null, 0, 2800, 'big hit'); }
+      if (p) { sound.fanfare(false); pop(`${sticker(lookOf(c.look))}<div>${title('Erwischt!')}<p>Das war ${esc(p.name)}.</p></div>`, null, 0, 2800, 'big hit'); }
       else { sound.stop(); $('.order')?.remove(); pop(`${sticker(lookOf(c.look))}<div>${title('Das war ein NPC!')}<p>„${QUIP[e.char % QUIP.length]}“ Jetzt drehen alle durch.</p></div>`, null, 0, 3000, 'big'); }
     }
     if (e.e === 'over') { sound.stop(); pop(title('Ladenschluss!'), null, 0, 1400, 'big'); setTimeout(() => { if (S.phase === 'play') { window.speechSynthesis?.cancel?.(); phase('result'); } }, 1400); }

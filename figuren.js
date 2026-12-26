@@ -8,7 +8,7 @@ export const KAREN = 'karen';
 /** Der Ladendetektiv: Mantel, Hut, Lupe. Kein Kunde sieht so aus. */
 export const DETEKTIV = 'detektiv';
 export const lookOf = l => l === KAREN ? { o: 12, f: 0 } : l === DETEKTIV ? { o: 13, f: 0 } : ({ o: l % OPTIONS.o, f: Math.floor(l / OPTIONS.o) });
-export const lookId = a => a.o + a.f * OPTIONS.o;
+export const lookId = a => a.o === 13 ? DETEKTIV : a.o === 12 ? KAREN : a.o + a.f * OPTIONS.o;
 // Jacke, Oberteil, Hose, Schuhe
 const WEAR = [[0x9aa0a8, 0xbfe3d6, 0x8a4f22, 0x26324f], [0x7a4a2a, 0xf3eee2, 0x3c3f45, 0x8d8f94], [0x1f2226, 0x1f6fd0, 0x4a4d52, 0x222428], [0xb09a6c, 0xffffff, 0x1f63c9, 0x1c1c1e], [0x2f8fe0, 0x2f8fe0, 0x6b6a26, 0xb9bcc0], [0xd23b34, 0xffd84a, 0x2b3a55, 0xf2f2f2]];
 const WEAR2 = [[0x2fa84f, 0x9be36f, 0x24272b, 0xd8d8d8], [0xf08a24, 0xfff1d6, 0x355c7d, 0x5b3a21], [0x8e4fc4, 0xf6c6ff, 0x33363d, 0xefefef], [0x147d7a, 0xffe08a, 0x7b5a3a, 0x2a2a2c], [0xf25c8f, 0xffffff, 0x3a4f9a, 0xf7f7f7], [0xe9e4d8, 0x3a4148, 0x59703a, 0x7a4a2a]];
