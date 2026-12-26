@@ -1,35 +1,34 @@
 // Spielregeln ohne Bildschirm: der Markt, die Kunden, die Aufträge, der Ladendetektiv. Läuft auf dem großen Bildschirm und in den Tests.
-export const W = 2000, H = 1100, SPEED = 115, ROUND = 90, THROWS = 3, CROWD = 38, NEAR = 38, HUNT = 215, REACH = 115;
-export const FLOOR = { x0: 45, y0: 185, x1: 1955, y1: 1068 };
+export const W = 2600, H = 1400, SPEED = 140, ROUND = 90, THROWS = 3, CROWD = 38, NEAR = 38, HUNT = 255, REACH = 115;
+export const FLOOR = { x0: 15, y0: 185, x1: W - 15, y1: H - 20 };
 /** Orte im Laden. r = Möbel (x, y, Breite, Höhe), todo = Auftrag, btn = Knopf auf dem Handy, fx = was alle sehen. */
 export const PLACES = {
-  pfand: { r: [70, 30, 170, 130], name: 'Pfand', todo: 'Tritt gegen den Pfandautomaten', btn: 'Treten', fx: 'KLIRR!' },
-  brot: { r: [340, 30, 310, 130], name: 'Bäcker', todo: 'Pikse in alle Brötchen', btn: 'Piksen', fx: 'PIKS! PIKS!' },
-  wurst: { r: [730, 30, 330, 130], name: 'Wursttheke', todo: 'Schnorr dir eine Kinderwurst', btn: 'Schnorren', fx: 'MJAM!' },
-  pudding: { r: [1140, 30, 330, 130], name: 'Kühlregal', todo: 'Klau den letzten Pudding', btn: 'Klauen', fx: 'PUDDING WEG!' },
-  mikro: { r: [1780, 30, 150, 130], name: 'Info', todo: 'Rülps ins Mikrofon', btn: 'Rülpsen', fx: 'BÖÖÖRP!' },
-  obst: { r: [90, 320, 260, 150], name: 'Obst', todo: 'Leck an der Wassermelone', btn: 'Schlecken', fx: 'SCHLECK!' },
-  truhe: { r: [1340, 330, 290, 110], name: 'Tiefkühl', todo: 'Steck den Kopf in die Tiefkühltruhe', btn: 'Kopf rein', fx: 'BIBBER!' },
-  papier: { r: [1720, 320, 200, 130], name: 'Klopapier', todo: 'Wirf den Klopapier-Turm um', btn: 'Umwerfen', fx: 'RUMMS!' },
-  suess: { r: [1100, 800, 80, 125], name: 'Kasse 1', todo: 'Nasch von der Quengelware', btn: 'Naschen', fx: 'KNUSPER!' },
+  pfand: { r: [90, 30, 170, 130], name: 'Pfand', todo: 'Tritt gegen den Pfandautomaten', btn: 'Treten', fx: 'KLIRR!' },
+  brot: { r: [430, 30, 310, 130], name: 'Bäcker', todo: 'Pikse in alle Brötchen', btn: 'Piksen', fx: 'PIKS! PIKS!' },
+  wurst: { r: [900, 30, 330, 130], name: 'Wursttheke', todo: 'Schnorr dir eine Kinderwurst', btn: 'Schnorren', fx: 'MJAM!' },
+  pudding: { r: [1390, 30, 330, 130], name: 'Kühlregal', todo: 'Klau den letzten Pudding', btn: 'Klauen', fx: 'PUDDING WEG!' },
+  mikro: { r: [2320, 30, 150, 130], name: 'Info', todo: 'Rülps ins Mikrofon', btn: 'Rülpsen', fx: 'BÖÖÖRP!' },
+  obst: { r: [130, 370, 260, 150], name: 'Obst', todo: 'Leck an der Wassermelone', btn: 'Schlecken', fx: 'SCHLECK!' },
+  truhe: { r: [1810, 380, 290, 110], name: 'Tiefkühl', todo: 'Steck den Kopf in die Tiefkühltruhe', btn: 'Kopf rein', fx: 'BIBBER!' },
+  papier: { r: [2270, 370, 200, 130], name: 'Klopapier', todo: 'Wirf den Klopapier-Turm um', btn: 'Umwerfen', fx: 'RUMMS!' },
+  suess: { r: [1420, 900, 80, 125], name: 'Kasse 1', todo: 'Nasch von der Quengelware', btn: 'Naschen', fx: 'KNUSPER!' },
 };
 /** Regalreihen, Kassen und sonstige Möbel ohne Auftrag. */
 export const SHELVES = [
-  [440, 300, 80, 320, 'NUDELN'], [620, 300, 80, 320, 'SÜSSES'], [800, 300, 80, 320, 'DROGERIE'], [980, 300, 80, 320, 'KONSERVEN'], [1160, 300, 80, 320, 'TIERFUTTER'],
-  [440, 740, 80, 210, 'CHIPS'], [620, 740, 80, 210, 'SAFT'], [800, 740, 80, 210, 'MÜSLI'],
-  [100, 610, 230, 80, 'WEIN'], [1330, 570, 260, 80, 'KAFFEE'], [1690, 570, 230, 80, 'HAUSHALT'],
+  [560, 350, 80, 320, 'NUDELN'], [810, 350, 80, 320, 'SÜSSES'], [1060, 350, 80, 320, 'DROGERIE'], [1310, 350, 80, 320, 'KONSERVEN'], [1560, 350, 80, 320, 'TIERFUTTER'],
+  [560, 840, 80, 210, 'CHIPS'], [810, 840, 80, 210, 'SAFT'], [1060, 840, 80, 210, 'MÜSLI'],
+  [140, 650, 230, 80, 'WEIN'], [1820, 650, 260, 80, 'KAFFEE'], [2230, 650, 230, 80, 'HAUSHALT'],
 ];
-/** Kleine Aufsteller zwischen den Gängen. */
-export const STANDS = [[960, 830, 70, 70, 'korb'], [1810, 810, 110, 90, 'blumen'],
-  [480, 1010, 120, 60, 'palette'], [700, 1005, 70, 70, 'korb'], [870, 1010, 130, 60, 'blumen'], [1110, 1010, 120, 60, 'palette'], [1450, 1005, 70, 70, 'korb'], [1620, 1010, 120, 60, 'palette']];
-export const TILLS = [PLACES.suess.r, [1370, 800, 80, 125], [1640, 800, 80, 125]], DRINKS = [1540, 30, 170, 130], PROMO = [100, 800, 220, 90];
+/** Kleine Aufsteller. Vorne bleibt ein breiter Gang frei. */
+export const STANDS = [[1245, 930, 70, 70, 'korb'], [2370, 900, 110, 90, 'blumen'], [690, 1180, 120, 60, 'palette'], [1240, 1180, 130, 60, 'blumen'], [1930, 1180, 70, 70, 'korb']];
+export const TILLS = [PLACES.suess.r, [1760, 900, 80, 125], [2100, 900, 80, 125]], DRINKS = [1890, 30, 170, 130], PROMO = [140, 880, 220, 90];
 export const SOLID = [...Object.values(PLACES).map(p => p.r), ...SHELVES, ...TILLS, ...STANDS, DRINKS, PROMO];
 export const ORDERS = {
   kasse: { text: 'Kasse 3 öffnet!', hint: 'Alle rennen hin!', ms: 6 },
   tanz: { text: 'Unser Lieblingslied!', hint: 'Alle tanzen!', ms: 5 },
   halt: { text: 'Taschenkontrolle!', hint: 'Keiner bewegt sich!', ms: 4 },
 };
-const KASSE3 = [1680, 965];
+const KASSE3 = [2140, 1065];
 const PAD = 16, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const inside = (x, y, [a, b, w, h], p = PAD) => x > a - p && x < a + w + p && y > b - p && y < b + h + p;
 export const free = (x, y) => x >= FLOOR.x0 && x <= FLOOR.x1 && y >= FLOOR.y0 && y <= FLOOR.y1 && !SOLID.some(r => inside(x, y, r));
@@ -56,7 +55,7 @@ export function route(from, to) {
 // ---------- Runde ----------
 const shuffle = (a, R) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function createRound({ players, guard, R = Math.random, looks = 72 }) {
-  const w = { t: 0, left: ROUND, R, guard, aim: { x: W / 2 + 20, y: 690, vx: 0, vy: 0, a: 0, moving: false }, throws: THROWS, order: null, nextOrder: 11 + R() * 5, panic: 0, chars: [], events: [], people: {}, over: false, cool: 0 };
+  const w = { t: 0, left: ROUND, R, guard, aim: { x: W / 2 + 20, y: 755, vx: 0, vy: 0, a: 0, moving: false }, throws: THROWS, order: null, nextOrder: 11 + R() * 5, panic: 0, chars: [], events: [], people: {}, over: false, cool: 0 };
   const figs = shuffle(Array.from({ length: looks }, (_, i) => i), R), hidden = players.filter(id => id !== guard), n = Math.max(CROWD, hidden.length * 4);
   for (let i = 0; i < n; i++) {
     let x, y; do { x = FLOOR.x0 + R() * (FLOOR.x1 - FLOOR.x0); y = FLOOR.y0 + R() * (FLOOR.y1 - FLOOR.y0); } while (!free(x, y));
@@ -69,7 +68,7 @@ export function createRound({ players, guard, R = Math.random, looks = 72 }) {
   w.chars.sort((a, b) => a.i - b.i);
   return w;
 }
-const spot = (w, k) => { const [a, b, bw, bh] = PLACES[k].r; for (let n = 0; n < 40; n++) { const x = a - 45 + w.R() * (bw + 90), y = b - 45 + w.R() * (bh + 90); if (free(x, y)) return [x, y]; } return [W / 2 + 20, 690]; };
+const spot = (w, k) => { const [a, b, bw, bh] = PLACES[k].r; for (let n = 0; n < 40; n++) { const x = a - 45 + w.R() * (bw + 90), y = b - 45 + w.R() * (bh + 90); if (free(x, y)) return [x, y]; } return [W / 2 + 20, 755]; };
 const anywhere = w => { for (;;) { const p = [FLOOR.x0 + w.R() * (FLOOR.x1 - FLOOR.x0), FLOOR.y0 + w.R() * (FLOOR.y1 - FLOOR.y0)]; if (free(...p)) return p; } };
 const go = (c, to) => { c.path = route([c.x, c.y], to); };
 function move(c, vx, vy, dt, speed) {
