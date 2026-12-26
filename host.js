@@ -1,10 +1,10 @@
-import { $, $$, esc, reduced, store } from './common.js';
-import { hostLink } from './netz.js';
-import { sticker, portrait, KAREN, DETEKTIV, lookOf, lookId, OPTIONS, randomAvatar } from './figuren.js';
-import { qrSvg } from './vendor.js';
-import { sound } from './sound.js';
-import * as G from './engine.js';
-import { createStage, wx, wz, FRONT } from './laden3d.js';
+import { $, $$, esc, reduced, store } from './common.js?v=3047c11f32';
+import { hostLink } from './netz.js?v=3047c11f32';
+import { sticker, portrait, KAREN, DETEKTIV, lookOf, lookId, OPTIONS, randomAvatar } from './figuren.js?v=3047c11f32';
+import { qrSvg } from './vendor.js?v=3047c11f32';
+import { sound } from './sound.js?v=3047c11f32';
+import * as G from './engine.js?v=3047c11f32';
+import { createStage, wx, wz, FRONT } from './laden3d.js?v=3047c11f32';
 const scene = $('#scene'), MAX = 16, INTRO = 7000, title = t => `<span class="t3">${esc(t)}</span>`;
 let room = null, stopListen = null, S = null, w = null, timers = [];
 const later = (f, ms) => { timers.push(setTimeout(f, ms)); };

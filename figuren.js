@@ -1,5 +1,5 @@
 // Die Kunden: zwölf Typen in je sechs Outfits, als Knetfiguren aus einfachen Körpern.
-import * as T from './three3d.js';
+import * as T from './three3d.js?v=3047c11f32';
 export const TYPES = ['Locke', 'Kommissar', 'Professor', 'Roter Bob', 'Tolle', 'Oma', 'Mütze', 'Zopf', 'Afro', 'Urlauber', 'Käppi', 'Pony'];
 export const OPTIONS = { o: TYPES.length, f: 6 };
 export const randomAvatar = () => ({ o: Math.floor(Math.random() * OPTIONS.o), f: Math.floor(Math.random() * OPTIONS.f) });
